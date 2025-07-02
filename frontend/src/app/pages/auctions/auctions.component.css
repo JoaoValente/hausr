@@ -1,0 +1,99 @@
+.auction-card {
+  transition: all 0.3s ease;
+}
+
+.auction-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.loading-spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 4px solid #e5e7eb;
+  border-top: 4px solid #3b82f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Progress Bar Animation */
+.auction-progress {
+  transition: width 0.5s ease-in-out;
+}
+
+/* Status Badges */
+.status-active {
+  background-color: #dcfce7;
+  color: #166534;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.status-upcoming {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.status-ended {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.status-cancelled {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Time Remaining Badge Animation */
+.time-remaining {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .auction-card {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Hover Effects */
+.auction-card img {
+  transition: transform 0.3s ease;
+}
+
+.auction-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Grid Layout Improvements */
+.auctions-grid {
+  grid-auto-rows: 1fr;
+}
+
+/* Custom Button Animations */
+.btn-primary-custom {
+  transition: all 0.2s ease;
+}
+
+.btn-primary-custom:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.btn-secondary-custom {
+  transition: all 0.2s ease;
+}
+
+.btn-secondary-custom:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}

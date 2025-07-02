@@ -1,0 +1,193 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- Header -->
+  <div class="bg-white border-b border-gray-200">
+    <div class="container mx-auto px-4 py-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-4">Property Auctions</h1>
+      <p class="text-gray-600">Bid on exclusive properties in live auctions</p>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Filters Sidebar -->
+      <div class="lg:w-1/4">
+        <div class="card-custom sticky top-8">
+          <h3 class="text-lg font-semibold mb-6">Filters</h3>
+          
+          <!-- Auction Status -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Auction Status</label>
+            <select [(ngModel)]="selectedStatus" (change)="onStatusChange()" class="input-custom">
+              <option *ngFor="let status of auctionStatuses" [value]="status.value">
+                {{ status.label }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auctions Grid -->
+      <div class="lg:w-3/4">
+        <!-- Results Header -->
+        <div class="flex justify-between items-center mb-6">
+          <div class="text-gray-600">
+            <span *ngIf="!loading">{{ totalAuctions }} auctions found</span>
+            <span *ngIf="loading">Loading...</span>
+          </div>
+          
+          <div class="flex items-center space-x-4">
+            <select class="input-custom">
+              <option value="ending-soon">Ending Soon</option>
+              <option value="newest">Newest First</option>
+              <option value="price-low">Starting Price: Low to High</option>
+              <option value="price-high">Starting Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="loading" class="text-center py-12">
+          <div class="loading-spinner mx-auto"></div>
+          <p class="mt-4 text-gray-600">Loading auctions...</p>
+        </div>
+
+        <!-- Auctions Grid -->
+        <div *ngIf="!loading && auctions.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div *ngFor="let auction of auctions" class="auction-card bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+            <!-- Property Image -->
+            <div class="relative">
+              <img 
+                [src]="getProperty(auction.propertyId)?.images?.[0] || '/assets/images/placeholder-house.jpg'" 
+                [alt]="getProperty(auction.propertyId)?.title || 'Property'"
+                class="w-full h-48 object-cover">
+              
+              <!-- Status Badge -->
+              <div class="absolute top-4 left-4">
+                <span 
+                  class="px-3 py-1 rounded-full text-xs font-medium"
+                  [ngClass]="getStatusClass(auction.status)">
+                  {{ auction.status | titlecase }}
+                </span>
+              </div>
+
+              <!-- Time Remaining Badge -->
+              <div *ngIf="auction.status === 'active'" class="absolute top-4 right-4 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-medium">
+                ⏰ {{ formatTimeRemaining(auction.endTime) }}
+              </div>
+            </div>
+
+            <!-- Auction Details -->
+            <div class="p-6">
+              <h3 class="text-xl font-semibold text-gray-900 mb-2">
+                {{ getProperty(auction.propertyId)?.title || 'Property Auction' }}
+              </h3>
+              
+              <p class="text-gray-600 mb-4 text-sm">
+                {{ getProperty(auction.propertyId)?.address?.city }}, {{ getProperty(auction.propertyId)?.address?.state }}
+              </p>
+
+              <!-- Price Information -->
+              <div class="space-y-3 mb-4">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-600">Starting Price:</span>
+                  <span class="font-medium">{{ formatPrice(auction.startingPrice) }}</span>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-600">Current Bid:</span>
+                  <span class="text-lg font-bold text-primary-600">{{ formatPrice(auction.currentBid) }}</span>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-600">Min. Increment:</span>
+                  <span class="text-sm font-medium">{{ formatPrice(auction.bidIncrement) }}</span>
+                </div>
+              </div>
+
+              <!-- Auction Timeline -->
+              <div class="border-t pt-4 mb-4">
+                <div class="flex justify-between text-xs text-gray-500 mb-2">
+                  <span>Start: {{ formatStartDate(auction.startTime) }}</span>
+                  <span>End: {{ formatEndDate(auction.endTime) }}</span>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    class="bg-primary-600 h-2 rounded-full transition-all duration-300"
+                    [style.width.%]="getAuctionProgress(auction)">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex space-x-3">
+                <a 
+                  [routerLink]="['/auctions', auction.id]" 
+                  class="btn-primary-custom flex-1 text-center">
+                  <span *ngIf="auction.status === 'active'">Place Bid</span>
+                  <span *ngIf="auction.status === 'upcoming'">View Details</span>
+                  <span *ngIf="auction.status === 'ended'">View Results</span>
+                  <span *ngIf="auction.status === 'cancelled'">View Details</span>
+                </a>
+                
+                <button class="btn-secondary-custom">
+                  <span class="hidden sm:inline">Watch</span>
+                  <span class="sm:hidden">👁️</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!loading && auctions.length === 0" class="text-center py-12">
+          <div class="text-gray-400 text-6xl mb-4">🔨</div>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">No Auctions Found</h3>
+          <p class="text-gray-600 mb-4">Try adjusting your filters to see more results</p>
+          <button (click)="selectedStatus = ''; onStatusChange()" class="btn-primary-custom">
+            View All Auctions
+          </button>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="!loading && auctions.length > 0 && totalPages > 1" class="mt-8">
+          <nav class="flex justify-center">
+            <ul class="flex items-center space-x-1">
+              <!-- Previous Button -->
+              <li>
+                <button 
+                  (click)="onPageChange(currentPage - 1)"
+                  [disabled]="currentPage === 1"
+                  class="px-3 py-2 rounded-md text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  Previous
+                </button>
+              </li>
+
+              <!-- Page Numbers -->
+              <li *ngFor="let page of getPaginationPages()">
+                <button 
+                  (click)="onPageChange(page)"
+                  [class]="page === currentPage ? 
+                    'px-3 py-2 rounded-md text-sm font-medium text-white bg-primary-600 border border-primary-600' : 
+                    'px-3 py-2 rounded-md text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50'">
+                  {{ page }}
+                </button>
+              </li>
+
+              <!-- Next Button -->
+              <li>
+                <button 
+                  (click)="onPageChange(currentPage + 1)"
+                  [disabled]="currentPage === totalPages"
+                  class="px-3 py-2 rounded-md text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  Next
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
