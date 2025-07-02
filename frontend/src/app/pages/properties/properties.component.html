@@ -10,7 +10,7 @@
   <div class="container mx-auto px-4 py-8">
     <div class="flex flex-col lg:flex-row gap-8">
       <!-- Filters Sidebar -->
-      <div class="lg:w-1/4">
+      <div class="lg:w-1/5">
         <div class="card-custom sticky top-8">
           <h3 class="text-lg font-semibold mb-6">Filters</h3>
           
@@ -73,7 +73,7 @@
       </div>
 
       <!-- Properties Grid -->
-      <div class="lg:w-3/4">
+      <div class="lg:w-2/5">
         <!-- Results Header -->
         <div class="flex justify-between items-center mb-6">
           <div class="text-gray-600">
@@ -98,80 +98,52 @@
         </div>
 
         <!-- Properties Grid -->
-        <div *ngIf="!loading && properties.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          <div *ngFor="let property of properties" class="property-card">
-            <div class="relative">
+        <div *ngIf="!loading && properties.length > 0" class="grid grid-cols-1 gap-4">
+          <div *ngFor="let property of properties" 
+               class="property-card cursor-pointer hover:shadow-lg transition-shadow border rounded-lg p-4"
+               [class.ring-2]="selectedProperty?.id === property.id"
+               [class.ring-primary-500]="selectedProperty?.id === property.id"
+               (click)="selectProperty(property)">
+            <div class="flex space-x-4">
               <img 
                 [src]="property.images[0] || '/assets/images/placeholder-house.jpg'" 
                 [alt]="property.title"
-                class="w-full h-48 object-cover">
+                class="w-20 h-20 object-cover rounded-lg flex-shrink-0">
               
-              <!-- Status Badge -->
-              <div class="absolute top-4 left-4">
-                <span 
-                  class="px-2 py-1 rounded-full text-xs font-medium"
-                  [ngClass]="{
-                    'bg-green-100 text-green-800': property.status === 'available',
-                    'bg-red-100 text-red-800': property.status === 'sold',
-                    'bg-blue-100 text-blue-800': property.status === 'rented',
-                    'bg-yellow-100 text-yellow-800': property.status === 'pending'
-                  }">
-                  {{ property.status | titlecase }}
-                </span>
-              </div>
-              
-              <!-- Property Type -->
-              <div class="absolute top-4 right-4">
-                <span class="bg-white px-2 py-1 rounded-full text-xs font-medium text-gray-700">
-                  {{ property.propertyType | titlecase }}
-                </span>
-              </div>
+              <div class="flex-1">
+                <div class="flex justify-between items-start mb-2">
+                  <h3 class="text-lg font-semibold text-gray-900 line-clamp-1">{{ property.title }}</h3>
+                  <span 
+                    class="px-2 py-1 rounded-full text-xs font-medium"
+                    [ngClass]="{
+                      'bg-green-100 text-green-800': property.status === 'available',
+                      'bg-red-100 text-red-800': property.status === 'sold',
+                      'bg-blue-100 text-blue-800': property.status === 'rented',
+                      'bg-yellow-100 text-yellow-800': property.status === 'pending'
+                    }">
+                    {{ property.status | titlecase }}
+                  </span>
+                </div>
+                
+                <p class="text-gray-600 mb-2 text-sm">
+                  {{ property.address.street }}, {{ property.address.city }}, {{ property.address.state }}
+                </p>
+                
+                <div class="flex items-center justify-between mb-2">
+                  <div class="text-lg font-bold text-primary-600">
+                    {{ formatPrice(property.price) }}
+                  </div>
+                  <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                    {{ property.propertyType | titlecase }}
+                  </span>
+                </div>
 
-              <!-- Favorite Button -->
-              <button class="absolute bottom-4 right-4 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:bg-gray-50">
-                <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                </svg>
-              </button>
-            </div>
-            
-            <div class="p-6">
-              <h3 class="text-xl font-semibold text-gray-900 mb-2 line-clamp-1">{{ property.title }}</h3>
-              <p class="text-gray-600 mb-3 text-sm">
-                {{ property.address.street }}, {{ property.address.city }}, {{ property.address.state }}
-              </p>
-              
-              <div class="flex items-center justify-between mb-4">
-                <div class="text-2xl font-bold text-primary-600">
-                  {{ formatPrice(property.price) }}
+                <div class="flex items-center space-x-4 text-sm text-gray-600">
+                  <span>🛏️ {{ property.bedrooms }}</span>
+                  <span>🚿 {{ property.bathrooms }}</span>
+                  <span>📐 {{ property.squareFeet | number }} sq ft</span>
                 </div>
               </div>
-
-              <div class="flex items-center space-x-4 text-sm text-gray-600 mb-4">
-                <span class="flex items-center">
-                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
-                  </svg>
-                  {{ property.bedrooms }} beds
-                </span>
-                <span class="flex items-center">
-                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10v11M20 10v11"></path>
-                  </svg>
-                  {{ property.bathrooms }} baths
-                </span>
-                <span class="flex items-center">
-                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4m-4 0l5.172 5.172a2.828 2.828 0 010 4l-3 3"></path>
-                  </svg>
-                  {{ property.squareFeet | number }} sq ft
-                </span>
-              </div>
-              
-              <a [routerLink]="['/properties', property.id]" 
-                 class="btn-primary-custom w-full text-center block">
-                View Details
-              </a>
             </div>
           </div>
         </div>
@@ -223,6 +195,155 @@
             </ul>
           </nav>
         </div>
+      </div>
+
+      <!-- Map Section -->
+      <div class="lg:w-2/5">
+        <div class="sticky top-8">
+          <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="p-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold">Property Map</h3>
+              <p class="text-sm text-gray-600">{{ properties.length }} properties shown</p>
+            </div>
+            
+            <!-- Map Container -->
+            <div class="relative">
+              <div id="propertyMap" class="w-full h-96"></div>
+              
+              <!-- Loading Overlay -->
+              <div *ngIf="loading" class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center">
+                <div class="text-center">
+                  <div class="loading-spinner mx-auto mb-2"></div>
+                  <p class="text-gray-600 text-sm">Loading map...</p>
+                </div>
+              </div>
+
+              <!-- Map Controls -->
+              <div class="absolute top-4 left-4 space-y-2 z-1000">
+                <button 
+                  class="bg-white p-2 rounded-lg shadow-md hover:bg-gray-50 text-sm"
+                  title="Zoom In"
+                  (click)="zoomIn()">
+                  ➕
+                </button>
+                <button 
+                  class="bg-white p-2 rounded-lg shadow-md hover:bg-gray-50 text-sm"
+                  title="Zoom Out"
+                  (click)="zoomOut()">
+                  ➖
+                </button>
+                <button 
+                  (click)="centerOnUserLocation()"
+                  class="bg-white p-2 rounded-lg shadow-md hover:bg-gray-50 text-sm"
+                  title="My Location">
+                  📍
+                </button>
+              </div>
+
+              <!-- Map Legend -->
+              <div class="absolute bottom-4 left-4 bg-white p-3 rounded-lg shadow-md z-1000">
+                <h4 class="font-semibold text-xs mb-2">Property Types</h4>
+                <div class="space-y-1 text-xs">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <span>Houses</span>
+                  </div>
+                  <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                    <span>Apartments</span>
+                  </div>
+                  <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 bg-purple-500 rounded-full"></div>
+                    <span>Condos</span>
+                  </div>
+                  <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                    <span>Townhouses</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Selected Property Details Modal -->
+<div *ngIf="selectedProperty" 
+     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+     (click)="selectedProperty = null">
+  
+  <div class="bg-white rounded-xl max-w-2xl w-full max-h-[80vh] overflow-y-auto"
+       (click)="$event.stopPropagation()">
+    
+    <div class="relative">
+      <img 
+        [src]="selectedProperty?.images?.[0] || '/assets/images/placeholder-house.jpg'" 
+        [alt]="selectedProperty?.title"
+        class="w-full h-64 object-cover rounded-t-xl">
+      
+      <button 
+        (click)="selectedProperty = null"
+        class="absolute top-4 right-4 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:bg-gray-50">
+        ✕
+      </button>
+    </div>
+    
+    <div class="p-6">
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ selectedProperty?.title }}</h2>
+      <p class="text-gray-600 mb-4">
+        {{ selectedProperty?.address?.street }}, {{ selectedProperty?.address?.city }}, {{ selectedProperty?.address?.state }}
+      </p>
+      
+      <div class="flex justify-between items-center mb-6">
+        <div class="text-3xl font-bold text-primary-600">
+          {{ formatPrice(selectedProperty?.price || 0) }}
+        </div>
+        <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium">
+          {{ selectedProperty?.propertyType | titlecase }}
+        </span>
+      </div>
+      
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="text-center">
+          <div class="text-2xl font-bold text-gray-900">{{ selectedProperty?.bedrooms }}</div>
+          <div class="text-sm text-gray-600">Bedrooms</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-gray-900">{{ selectedProperty?.bathrooms }}</div>
+          <div class="text-sm text-gray-600">Bathrooms</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-gray-900">{{ selectedProperty?.squareFeet | number }}</div>
+          <div class="text-sm text-gray-600">Sq Ft</div>
+        </div>
+      </div>
+      
+      <div class="mb-6">
+        <h3 class="font-semibold mb-2">Description</h3>
+        <p class="text-gray-600">{{ selectedProperty?.description }}</p>
+      </div>
+      
+      <div *ngIf="selectedProperty?.features && selectedProperty.features.length > 0" class="mb-6">
+        <h3 class="font-semibold mb-2">Features</h3>
+        <div class="flex flex-wrap gap-2">
+          <span *ngFor="let feature of selectedProperty.features" 
+                class="bg-gray-100 px-2 py-1 rounded-full text-sm">
+            {{ feature }}
+          </span>
+        </div>
+      </div>
+      
+      <div class="flex space-x-3">
+        <a [routerLink]="['/properties', selectedProperty?.id]" 
+           class="btn-primary-custom flex-1 text-center">
+          View Full Details
+        </a>
+        <button class="btn-secondary-custom">
+          Save Property
+        </button>
       </div>
     </div>
   </div>

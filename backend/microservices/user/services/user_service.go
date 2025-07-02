@@ -14,16 +14,15 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	
 	"backend/shared/models"
-	"backend/shared/database"
-	"backend/shared/events"
+	"backend/shared/clients"
 )
 
 type UserService struct {
-	db        *database.MongoDB
-	publisher *events.EventPublisher
+	db        *clients.MongoDB
+	publisher *clients.RabbitMQClient
 }
 
-func NewUserService(db *database.MongoDB, publisher *events.EventPublisher) *UserService {
+func NewUserService(db *clients.MongoDB, publisher *clients.RabbitMQClient) *UserService {
 	return &UserService{
 		db:        db,
 		publisher: publisher,
@@ -32,7 +31,7 @@ func NewUserService(db *database.MongoDB, publisher *events.EventPublisher) *Use
 
 func (us *UserService) RegisterUser(ctx context.Context, req *models.UserRegistrationRequest) (*models.UserResponse, error) {
 	// Check if user already exists
-	collection := us.db.GetCollection(database.UsersCollection)
+	collection := us.db.GetCollection(clients.UsersCollection)
 	var existingUser models.User
 	err := collection.FindOne(ctx, bson.M{"email": req.Email}).Decode(&existingUser)
 	if err == nil {
@@ -89,7 +88,7 @@ func (us *UserService) RegisterUser(ctx context.Context, req *models.UserRegistr
 }
 
 func (us *UserService) LoginUser(ctx context.Context, req *models.UserLoginRequest) (*models.AuthResponse, error) {
-	collection := us.db.GetCollection(database.UsersCollection)
+	collection := us.db.GetCollection(clients.UsersCollection)
 	var user models.User
 	err := collection.FindOne(ctx, bson.M{"email": req.Email}).Decode(&user)
 	if err != nil {
@@ -135,7 +134,7 @@ func (us *UserService) GetUser(ctx context.Context, id string) (*models.UserResp
 		return nil, fmt.Errorf("invalid user ID: %w", err)
 	}
 
-	collection := us.db.GetCollection(database.UsersCollection)
+	collection := us.db.GetCollection(clients.UsersCollection)
 	var user models.User
 	err = collection.FindOne(ctx, bson.M{"_id": objectID}).Decode(&user)
 	if err != nil {
@@ -166,7 +165,7 @@ func (us *UserService) UpdateUser(ctx context.Context, id string, req *models.Us
 		updateData["agentInfo"] = req.AgentInfo
 	}
 
-	collection := us.db.GetCollection(database.UsersCollection)
+	collection := us.db.GetCollection(clients.UsersCollection)
 	filter := bson.M{"_id": objectID}
 	update := bson.M{"$set": updateData}
 
@@ -197,7 +196,7 @@ func (us *UserService) ChangePassword(ctx context.Context, userID string, req *m
 		return fmt.Errorf("invalid user ID: %w", err)
 	}
 
-	collection := us.db.GetCollection(database.UsersCollection)
+	collection := us.db.GetCollection(clients.UsersCollection)
 	var user models.User
 	err = collection.FindOne(ctx, bson.M{"_id": objectID}).Decode(&user)
 	if err != nil {
@@ -232,7 +231,7 @@ func (us *UserService) ChangePassword(ctx context.Context, userID string, req *m
 }
 
 func (us *UserService) GetUsersByRole(ctx context.Context, role models.UserRole) ([]models.UserResponse, error) {
-	collection := us.db.GetCollection(database.UsersCollection)
+	collection := us.db.GetCollection(clients.UsersCollection)
 	filter := bson.M{"role": role, "status": models.UserStatusActive}
 
 	cursor, err := collection.Find(ctx, filter)
@@ -260,7 +259,7 @@ func (us *UserService) VerifyUser(ctx context.Context, userID string) error {
 		return fmt.Errorf("invalid user ID: %w", err)
 	}
 
-	collection := us.db.GetCollection(database.UsersCollection)
+	collection := us.db.GetCollection(clients.UsersCollection)
 	filter := bson.M{"_id": objectID}
 	update := bson.M{"$set": bson.M{
 		"isVerified": true,

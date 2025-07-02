@@ -22,10 +22,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/auction-detail/auction-detail.component').then(m => m.AuctionDetailComponent)
   },
   {
-    path: 'map',
-    loadComponent: () => import('./pages/map/map.component').then(m => m.MapComponent)
-  },
-  {
     path: 'login',
     loadComponent: () => import('./pages/auth/login/login.component').then(m => m.LoginComponent)
   },

@@ -76,6 +76,7 @@ hausr/
 │   │   ├── user/             # User management service
 │   │   ├── auction/          # Auction and bidding service
 │   │   ├── transaction/      # Payment and contracts service
+│   │   ├── map/              # Map tiles and geolocation service
 │   │   └── gateway/          # API Gateway
 │   │       └── api/
 │   │           └── routes/   # All backend service routes
@@ -221,6 +222,17 @@ POST   /api/v1/auctions            # Create auction
 GET    /api/v1/auctions/:id        # Get auction details
 POST   /api/v1/auctions/:id/bids   # Place bid
 GET    /api/v1/auctions/:id/bids   # Get auction bids
+```
+
+### Map Service (Port 8084)
+```
+GET    /api/v1/map/tiles/:z/:x/:y     # Get map tiles for Leaflet
+GET    /api/v1/map/search             # Search locations
+GET    /api/v1/map/geocode            # Convert address to coordinates
+GET    /api/v1/map/reverse-geocode    # Convert coordinates to address
+GET    /api/v1/map/boundaries/:type   # Get administrative boundaries
+GET    /api/v1/map/properties/nearby  # Get nearby properties
+GET    /api/v1/map/properties/bounds  # Get properties in map bounds
 ```
 
 ## 🧪 Testing

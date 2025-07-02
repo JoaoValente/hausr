@@ -9,16 +9,15 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"backend/shared/models"
-	"backend/shared/database"
-	"backend/shared/events"
+	"backend/shared/clients"
 )
 
 type PropertyService struct {
-	db        *database.MongoDB
-	publisher *events.EventPublisher
+	db        *clients.MongoDB
+	publisher *clients.RabbitMQClient
 }
 
-func NewPropertyService(db *database.MongoDB, publisher *events.EventPublisher) *PropertyService {
+func NewPropertyService(db *clients.MongoDB, publisher *clients.RabbitMQClient) *PropertyService {
 	return &PropertyService{
 		db:        db,
 		publisher: publisher,
@@ -32,7 +31,7 @@ func (ps *PropertyService) CreateProperty(ctx context.Context, property *models.
 	property.ViewCount = 0
 	property.Status = models.PropertyStatusAvailable
 
-	collection := ps.db.GetCollection(database.PropertiesCollection)
+	collection := ps.db.GetCollection(clients.PropertiesCollection)
 	_, err := collection.InsertOne(ctx, property)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create property: %w", err)
@@ -46,7 +45,7 @@ func (ps *PropertyService) CreateProperty(ctx context.Context, property *models.
 			"type":       property.Type,
 			"price":      property.Price,
 		}
-		ps.publisher.PublishEvent(models.EventPropertyCreated, eventData)
+		ps.publisher.PublishEvent(string(models.EventPropertyCreated), eventData, "property-service")
 	}
 
 	return property, nil
@@ -58,7 +57,7 @@ func (ps *PropertyService) GetProperty(ctx context.Context, id string) (*models.
 		return nil, fmt.Errorf("invalid property ID: %w", err)
 	}
 
-	collection := ps.db.GetCollection(database.PropertiesCollection)
+	collection := ps.db.GetCollection(clients.PropertiesCollection)
 	var property models.Property
 	err = collection.FindOne(ctx, bson.M{"_id": objectID}).Decode(&property)
 	if err != nil {
@@ -82,7 +81,7 @@ func (ps *PropertyService) UpdateProperty(ctx context.Context, id string, update
 
 	updateData["updatedAt"] = time.Now()
 
-	collection := ps.db.GetCollection(database.PropertiesCollection)
+	collection := ps.db.GetCollection(clients.PropertiesCollection)
 	filter := bson.M{"_id": objectID}
 	update := bson.M{"$set": updateData}
 
@@ -101,7 +100,7 @@ func (ps *PropertyService) UpdateProperty(ctx context.Context, id string, update
 			"propertyId": property.ID.Hex(),
 			"changes":    updateData,
 		}
-		ps.publisher.PublishEvent(models.EventPropertyUpdated, eventData)
+		ps.publisher.PublishEvent(string(models.EventPropertyUpdated), eventData, "property-service")
 	}
 
 	return &property, nil
@@ -113,7 +112,7 @@ func (ps *PropertyService) DeleteProperty(ctx context.Context, id string) error 
 		return fmt.Errorf("invalid property ID: %w", err)
 	}
 
-	collection := ps.db.GetCollection(database.PropertiesCollection)
+	collection := ps.db.GetCollection(clients.PropertiesCollection)
 	result, err := collection.DeleteOne(ctx, bson.M{"_id": objectID})
 	if err != nil {
 		return fmt.Errorf("failed to delete property: %w", err)
@@ -128,14 +127,14 @@ func (ps *PropertyService) DeleteProperty(ctx context.Context, id string) error 
 		eventData := map[string]interface{}{
 			"propertyId": id,
 		}
-		ps.publisher.PublishEvent(models.EventPropertyDeleted, eventData)
+		ps.publisher.PublishEvent(string(models.EventPropertyDeleted), eventData, "property-service")
 	}
 
 	return nil
 }
 
 func (ps *PropertyService) SearchProperties(ctx context.Context, req *models.PropertySearchRequest) (*models.PropertySearchResponse, error) {
-	collection := ps.db.GetCollection(database.PropertiesCollection)
+	collection := ps.db.GetCollection(clients.PropertiesCollection)
 
 	// Build filter
 	filter := bson.M{}
@@ -246,7 +245,7 @@ func (ps *PropertyService) GetPropertiesByOwner(ctx context.Context, ownerID str
 		return nil, fmt.Errorf("invalid owner ID: %w", err)
 	}
 
-	collection := ps.db.GetCollection(database.PropertiesCollection)
+	collection := ps.db.GetCollection(clients.PropertiesCollection)
 	filter := bson.M{"ownerId": objectID}
 
 	if page < 1 {
@@ -277,7 +276,7 @@ func (ps *PropertyService) GetPropertiesByOwner(ctx context.Context, ownerID str
 }
 
 func (ps *PropertyService) GetFeaturedProperties(ctx context.Context, limit int) ([]models.Property, error) {
-	collection := ps.db.GetCollection(database.PropertiesCollection)
+	collection := ps.db.GetCollection(clients.PropertiesCollection)
 	filter := bson.M{"isFeatured": true, "status": models.PropertyStatusAvailable}
 
 	if limit < 1 {
@@ -311,7 +310,7 @@ func (ps *PropertyService) incrementViewCount(propertyID string) {
 		return
 	}
 
-	collection := ps.db.GetCollection(database.PropertiesCollection)
+	collection := ps.db.GetCollection(clients.PropertiesCollection)
 	filter := bson.M{"_id": objectID}
 	update := bson.M{"$inc": bson.M{"viewCount": 1}}
 

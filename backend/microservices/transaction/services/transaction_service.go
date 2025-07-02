@@ -11,16 +11,16 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 	
 	"backend/shared/models"
-	"backend/shared/database"
-	"backend/shared/events"
+	"backend/shared/clients"
+	"backend/shared/clients"
 )
 
 type TransactionService struct {
-	db        *database.MongoDB
-	publisher *events.EventPublisher
+	db        *clients.MongoDB
+	publisher *clients.RabbitMQClient
 }
 
-func NewTransactionService(db *database.MongoDB, publisher *events.EventPublisher) *TransactionService {
+func NewTransactionService(db *clients.MongoDB, publisher *clients.RabbitMQClient) *TransactionService {
 	return &TransactionService{
 		db:        db,
 		publisher: publisher,
@@ -68,7 +68,7 @@ func (ts *TransactionService) CreateTransaction(ctx context.Context, req *models
 		UpdatedAt:      time.Now(),
 	}
 
-	collection := ts.db.GetCollection(database.TransactionsCollection)
+	collection := ts.db.GetCollection(clients.TransactionsCollection)
 	_, err = collection.InsertOne(ctx, transaction)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create transaction: %w", err)
@@ -96,7 +96,7 @@ func (ts *TransactionService) GetTransaction(ctx context.Context, id string) (*m
 		return nil, fmt.Errorf("invalid transaction ID: %w", err)
 	}
 
-	collection := ts.db.GetCollection(database.TransactionsCollection)
+	collection := ts.db.GetCollection(clients.TransactionsCollection)
 	var transaction models.Transaction
 	err = collection.FindOne(ctx, bson.M{"_id": objectID}).Decode(&transaction)
 	if err != nil {
@@ -133,7 +133,7 @@ func (ts *TransactionService) UpdateTransaction(ctx context.Context, id string, 
 		updateData["scheduledDate"] = *req.ScheduledDate
 	}
 
-	collection := ts.db.GetCollection(database.TransactionsCollection)
+	collection := ts.db.GetCollection(clients.TransactionsCollection)
 	filter := bson.M{"_id": objectID}
 	update := bson.M{"$set": updateData}
 
@@ -185,7 +185,7 @@ func (ts *TransactionService) ProcessPayment(ctx context.Context, req *models.Pa
 		updateData["status"] = models.TransactionStatusFailed
 	}
 
-	collection := ts.db.GetCollection(database.TransactionsCollection)
+	collection := ts.db.GetCollection(clients.TransactionsCollection)
 	filter := bson.M{"_id": objectID}
 	update := bson.M{"$set": updateData}
 
@@ -230,7 +230,7 @@ func (ts *TransactionService) CompleteTransaction(ctx context.Context, transacti
 		"updatedAt":   time.Now(),
 	}
 
-	collection := ts.db.GetCollection(database.TransactionsCollection)
+	collection := ts.db.GetCollection(clients.TransactionsCollection)
 	filter := bson.M{"_id": objectID}
 	update := bson.M{"$set": updateData}
 
@@ -255,7 +255,7 @@ func (ts *TransactionService) CompleteTransaction(ctx context.Context, transacti
 }
 
 func (ts *TransactionService) SearchTransactions(ctx context.Context, req *models.TransactionSearchRequest) (*models.TransactionSearchResponse, error) {
-	collection := ts.db.GetCollection(database.TransactionsCollection)
+	collection := ts.db.GetCollection(clients.TransactionsCollection)
 
 	// Build filter
 	filter := bson.M{}
@@ -390,7 +390,7 @@ func (ts *TransactionService) ReleaseEscrow(ctx context.Context, req *models.Esc
 		"updatedAt":                 time.Now(),
 	}
 
-	collection := ts.db.GetCollection(database.TransactionsCollection)
+	collection := ts.db.GetCollection(clients.TransactionsCollection)
 	filter := bson.M{"_id": objectID}
 	update := bson.M{"$set": updateData}
 
@@ -408,7 +408,7 @@ func (ts *TransactionService) GetTransactionsByUser(ctx context.Context, userID 
 		return nil, fmt.Errorf("invalid user ID: %w", err)
 	}
 
-	collection := ts.db.GetCollection(database.TransactionsCollection)
+	collection := ts.db.GetCollection(clients.TransactionsCollection)
 	
 	var filter bson.M
 	switch userType {

@@ -32,6 +32,9 @@ func SetupRoutes(router *gin.Engine) {
 		
 		// Transaction routes
 		setupTransactionRoutes(v1)
+		
+		// Map routes
+		setupMapRoutes(v1)
 	}
 }
 
@@ -150,6 +153,25 @@ func setupTransactionRoutes(rg *gin.RouterGroup) {
 		
 		// Admin-only transaction routes
 		transactions.GET("/all", authenticateJWT(), requireRole("admin"), handleGetAllTransactions) // GET /api/v1/transactions/all - Get all transactions (admin)
+	}
+}
+
+// setupMapRoutes configures map-related routes
+func setupMapRoutes(rg *gin.RouterGroup) {
+	maps := rg.Group("/map")
+	{
+		// Public map routes
+		maps.GET("/tiles/:z/:x/:y", handleGetMapTile)                    // GET /api/v1/map/tiles/:z/:x/:y - Get map tiles
+		maps.GET("/search", handleMapSearch)                             // GET /api/v1/map/search - Search locations
+		maps.GET("/geocode", handleGeocode)                              // GET /api/v1/map/geocode - Convert address to coordinates
+		maps.GET("/reverse-geocode", handleReverseGeocode)               // GET /api/v1/map/reverse-geocode - Convert coordinates to address
+		maps.GET("/boundaries/:type", handleGetBoundaries)               // GET /api/v1/map/boundaries/:type - Get administrative boundaries
+		maps.GET("/districts", handleGetDistricts)                      // GET /api/v1/map/districts - Get city districts
+		maps.GET("/neighborhoods", handleGetNeighborhoods)               // GET /api/v1/map/neighborhoods - Get neighborhoods
+		
+		// Property-related map routes
+		maps.GET("/properties/nearby", handleGetNearbyPropertiesMap)     // GET /api/v1/map/properties/nearby - Get nearby properties
+		maps.GET("/properties/bounds", handleGetPropertiesInBounds)      // GET /api/v1/map/properties/bounds - Get properties in map bounds
 	}
 }
 
@@ -464,5 +486,51 @@ func handleSignContract(c *gin.Context) {
 
 func handleGetAllTransactions(c *gin.Context) {
 	// TODO: Proxy to transaction service
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
+}
+
+// Map handlers
+func handleGetMapTile(c *gin.Context) {
+	// TODO: Proxy to map service
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
+}
+
+func handleMapSearch(c *gin.Context) {
+	// TODO: Proxy to map service
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
+}
+
+func handleGeocode(c *gin.Context) {
+	// TODO: Proxy to map service
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
+}
+
+func handleReverseGeocode(c *gin.Context) {
+	// TODO: Proxy to map service
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
+}
+
+func handleGetBoundaries(c *gin.Context) {
+	// TODO: Proxy to map service
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
+}
+
+func handleGetDistricts(c *gin.Context) {
+	// TODO: Proxy to map service
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
+}
+
+func handleGetNeighborhoods(c *gin.Context) {
+	// TODO: Proxy to map service
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
+}
+
+func handleGetNearbyPropertiesMap(c *gin.Context) {
+	// TODO: Proxy to map service
+	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
+}
+
+func handleGetPropertiesInBounds(c *gin.Context) {
+	// TODO: Proxy to map service
 	c.JSON(http.StatusNotImplemented, gin.H{"message": "Not implemented"})
 }

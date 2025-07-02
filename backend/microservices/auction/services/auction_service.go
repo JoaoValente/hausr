@@ -11,16 +11,16 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 	
 	"backend/shared/models"
-	"backend/shared/database"
-	"backend/shared/events"
+	"backend/shared/clients"
+	"backend/shared/clients"
 )
 
 type AuctionService struct {
-	db        *database.MongoDB
-	publisher *events.EventPublisher
+	db        *clients.MongoDB
+	publisher *clients.RabbitMQClient
 }
 
-func NewAuctionService(db *database.MongoDB, publisher *events.EventPublisher) *AuctionService {
+func NewAuctionService(db *clients.MongoDB, publisher *clients.RabbitMQClient) *AuctionService {
 	return &AuctionService{
 		db:        db,
 		publisher: publisher,
@@ -65,7 +65,7 @@ func (as *AuctionService) CreateAuction(ctx context.Context, req *models.Auction
 		IsFeatured:   false,
 	}
 
-	collection := as.db.GetCollection(database.AuctionsCollection)
+	collection := as.db.GetCollection(clients.AuctionsCollection)
 	_, err = collection.InsertOne(ctx, auction)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create auction: %w", err)
@@ -93,7 +93,7 @@ func (as *AuctionService) GetAuction(ctx context.Context, id string) (*models.Au
 		return nil, fmt.Errorf("invalid auction ID: %w", err)
 	}
 
-	collection := as.db.GetCollection(database.AuctionsCollection)
+	collection := as.db.GetCollection(clients.AuctionsCollection)
 	var auction models.Auction
 	err = collection.FindOne(ctx, bson.M{"_id": objectID}).Decode(&auction)
 	if err != nil {
@@ -121,7 +121,7 @@ func (as *AuctionService) PlaceBid(ctx context.Context, auctionID, bidderID stri
 	}
 
 	// Get auction
-	collection := as.db.GetCollection(database.AuctionsCollection)
+	collection := as.db.GetCollection(clients.AuctionsCollection)
 	var auction models.Auction
 	err = collection.FindOne(ctx, bson.M{"_id": auctionObjectID}).Decode(&auction)
 	if err != nil {
@@ -209,7 +209,7 @@ func (as *AuctionService) PlaceBid(ctx context.Context, auctionID, bidderID stri
 }
 
 func (as *AuctionService) SearchAuctions(ctx context.Context, req *models.AuctionSearchRequest) (*models.AuctionSearchResponse, error) {
-	collection := as.db.GetCollection(database.AuctionsCollection)
+	collection := as.db.GetCollection(clients.AuctionsCollection)
 
 	// Build filter
 	filter := bson.M{}
@@ -315,7 +315,7 @@ func (as *AuctionService) StartAuction(ctx context.Context, auctionID string) er
 		return fmt.Errorf("invalid auction ID: %w", err)
 	}
 
-	collection := as.db.GetCollection(database.AuctionsCollection)
+	collection := as.db.GetCollection(clients.AuctionsCollection)
 	filter := bson.M{"_id": objectID, "status": models.AuctionStatusScheduled}
 	update := bson.M{"$set": bson.M{
 		"status":    models.AuctionStatusActive,
@@ -348,7 +348,7 @@ func (as *AuctionService) EndAuction(ctx context.Context, auctionID string) erro
 		return fmt.Errorf("invalid auction ID: %w", err)
 	}
 
-	collection := as.db.GetCollection(database.AuctionsCollection)
+	collection := as.db.GetCollection(clients.AuctionsCollection)
 	filter := bson.M{"_id": objectID, "status": models.AuctionStatusActive}
 	update := bson.M{"$set": bson.M{
 		"status":    models.AuctionStatusClosed,
@@ -381,7 +381,7 @@ func (as *AuctionService) GetUserBidHistory(ctx context.Context, userID string) 
 		return nil, fmt.Errorf("invalid user ID: %w", err)
 	}
 
-	collection := as.db.GetCollection(database.AuctionsCollection)
+	collection := as.db.GetCollection(clients.AuctionsCollection)
 	
 	// Find auctions where user has placed bids
 	filter := bson.M{"bids.bidderId": userObjectID}
@@ -426,7 +426,7 @@ func (as *AuctionService) incrementViewCount(auctionID string) {
 		return
 	}
 
-	collection := as.db.GetCollection(database.AuctionsCollection)
+	collection := as.db.GetCollection(clients.AuctionsCollection)
 	filter := bson.M{"_id": objectID}
 	update := bson.M{"$inc": bson.M{"viewCount": 1}}
 
