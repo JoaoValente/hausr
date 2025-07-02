@@ -70,15 +70,15 @@ hausr/
 │   └── angular.json
 ├── backend/                    # Go microservices
 │   ├── shared/                # Shared libraries
-│   │   ├── models/           # Data models
-│   │   ├── clients/          # Database and message queue clients
-│   │   └── auth/             # JWT authentication utilities
+│   │   └── clients/          # Database and message queue clients
 │   ├── microservices/
 │   │   ├── property/         # Property management service
 │   │   ├── user/             # User management service
 │   │   ├── auction/          # Auction and bidding service
 │   │   ├── transaction/      # Payment and contracts service
 │   │   └── gateway/          # API Gateway
+│   │       └── api/
+│   │           └── routes/   # All backend service routes
 │   ├── go.mod
 │   └── .env
 ├── scripts/
