@@ -1,0 +1,119 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- Navigation -->
+  <nav class="navbar-custom">
+    <div class="container mx-auto px-4">
+      <div class="flex justify-between items-center h-16">
+        <!-- Logo -->
+        <div class="flex items-center space-x-4">
+          <a routerLink="/" class="text-2xl font-bold text-primary-600">
+            🏠 Hausr
+          </a>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="hidden md:flex items-center space-x-6">
+          <a routerLink="/properties" 
+             routerLinkActive="text-primary-600" 
+             class="text-gray-700 hover:text-primary-600 font-medium transition-colors">
+            Properties
+          </a>
+          <a routerLink="/auctions" 
+             routerLinkActive="text-primary-600" 
+             class="text-gray-700 hover:text-primary-600 font-medium transition-colors">
+            Auctions
+          </a>
+          <a routerLink="/map" 
+             routerLinkActive="text-primary-600" 
+             class="text-gray-700 hover:text-primary-600 font-medium transition-colors">
+            Map View
+          </a>
+        </div>
+
+        <!-- User Actions -->
+        <div class="flex items-center space-x-4">
+          <ng-container *ngIf="currentUser$ | async as user; else authButtons">
+            <div class="relative dropdown">
+              <button class="flex items-center space-x-2 text-gray-700 hover:text-primary-600">
+                <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-medium">
+                  {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+                </div>
+                <span class="hidden md:block">{{ user.firstName }}</span>
+              </button>
+            </div>
+          </ng-container>
+          
+          <ng-template #authButtons>
+            <a routerLink="/login" class="text-gray-700 hover:text-primary-600 font-medium">
+              Login
+            </a>
+            <a routerLink="/register" class="btn-primary-custom">
+              Sign Up
+            </a>
+          </ng-template>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button class="md:hidden p-2 rounded-lg hover:bg-gray-100" (click)="toggleMobileMenu()">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div class="md:hidden" [class.hidden]="!showMobileMenu">
+        <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+          <a routerLink="/properties" class="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100">Properties</a>
+          <a routerLink="/auctions" class="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100">Auctions</a>
+          <a routerLink="/map" class="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100">Map View</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-secondary-800 text-white py-12 mt-16">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="text-lg font-semibold mb-4">Hausr</h3>
+          <p class="text-secondary-300">Your premier destination for buying, selling, and renting properties.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Services</h4>
+          <ul class="space-y-2 text-secondary-300">
+            <li><a href="#" class="hover:text-white">Buy Properties</a></li>
+            <li><a href="#" class="hover:text-white">Sell Properties</a></li>
+            <li><a href="#" class="hover:text-white">Rent Properties</a></li>
+            <li><a href="#" class="hover:text-white">Property Auctions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Company</h4>
+          <ul class="space-y-2 text-secondary-300">
+            <li><a href="#" class="hover:text-white">About Us</a></li>
+            <li><a href="#" class="hover:text-white">Contact</a></li>
+            <li><a href="#" class="hover:text-white">Careers</a></li>
+            <li><a href="#" class="hover:text-white">Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Support</h4>
+          <ul class="space-y-2 text-secondary-300">
+            <li><a href="#" class="hover:text-white">Help Center</a></li>
+            <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+            <li><a href="#" class="hover:text-white">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-secondary-700 mt-8 pt-8 text-center text-secondary-300">
+        <p>&copy; 2025 Hausr. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>

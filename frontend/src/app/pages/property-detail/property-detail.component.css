@@ -1,0 +1,30 @@
+/* Property Detail Component Styles */
+.property-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.property-image-gallery {
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.property-info-card {
+  background: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.agent-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.property-actions button {
+  transition: all 0.2s ease-in-out;
+}
+
+.property-actions button:hover {
+  transform: translateY(-1px);
+}

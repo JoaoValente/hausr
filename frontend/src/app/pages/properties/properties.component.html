@@ -1,0 +1,229 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- Header -->
+  <div class="bg-white border-b border-gray-200">
+    <div class="container mx-auto px-4 py-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-4">Properties</h1>
+      <p class="text-gray-600">Discover your perfect home from our extensive collection</p>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Filters Sidebar -->
+      <div class="lg:w-1/4">
+        <div class="card-custom sticky top-8">
+          <h3 class="text-lg font-semibold mb-6">Filters</h3>
+          
+          <!-- Property Type -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Property Type</label>
+            <select [(ngModel)]="selectedType" (change)="onFilterChange()" class="input-custom">
+              <option value="">All Types</option>
+              <option *ngFor="let type of propertyTypes" [value]="type">
+                {{ type | titlecase }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Price Range -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Price Range</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input 
+                type="number" 
+                placeholder="Min Price" 
+                [(ngModel)]="minPrice"
+                (change)="onFilterChange()"
+                class="input-custom">
+              <input 
+                type="number" 
+                placeholder="Max Price" 
+                [(ngModel)]="maxPrice"
+                (change)="onFilterChange()"
+                class="input-custom">
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">City</label>
+            <input 
+              type="text" 
+              placeholder="Enter city" 
+              [(ngModel)]="selectedCity"
+              (change)="onFilterChange()"
+              class="input-custom">
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">State</label>
+            <input 
+              type="text" 
+              placeholder="Enter state" 
+              [(ngModel)]="selectedState"
+              (change)="onFilterChange()"
+              class="input-custom">
+          </div>
+
+          <!-- Clear Filters -->
+          <button (click)="clearFilters()" class="btn-secondary-custom w-full">
+            Clear All Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Properties Grid -->
+      <div class="lg:w-3/4">
+        <!-- Results Header -->
+        <div class="flex justify-between items-center mb-6">
+          <div class="text-gray-600">
+            <span *ngIf="!loading">{{ totalProperties }} properties found</span>
+            <span *ngIf="loading">Loading...</span>
+          </div>
+          
+          <div class="flex items-center space-x-4">
+            <select class="input-custom">
+              <option value="newest">Newest First</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="bedrooms">Most Bedrooms</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="loading" class="text-center py-12">
+          <div class="loading-spinner mx-auto"></div>
+          <p class="mt-4 text-gray-600">Loading properties...</p>
+        </div>
+
+        <!-- Properties Grid -->
+        <div *ngIf="!loading && properties.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div *ngFor="let property of properties" class="property-card">
+            <div class="relative">
+              <img 
+                [src]="property.images[0] || '/assets/images/placeholder-house.jpg'" 
+                [alt]="property.title"
+                class="w-full h-48 object-cover">
+              
+              <!-- Status Badge -->
+              <div class="absolute top-4 left-4">
+                <span 
+                  class="px-2 py-1 rounded-full text-xs font-medium"
+                  [ngClass]="{
+                    'bg-green-100 text-green-800': property.status === 'available',
+                    'bg-red-100 text-red-800': property.status === 'sold',
+                    'bg-blue-100 text-blue-800': property.status === 'rented',
+                    'bg-yellow-100 text-yellow-800': property.status === 'pending'
+                  }">
+                  {{ property.status | titlecase }}
+                </span>
+              </div>
+              
+              <!-- Property Type -->
+              <div class="absolute top-4 right-4">
+                <span class="bg-white px-2 py-1 rounded-full text-xs font-medium text-gray-700">
+                  {{ property.propertyType | titlecase }}
+                </span>
+              </div>
+
+              <!-- Favorite Button -->
+              <button class="absolute bottom-4 right-4 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:bg-gray-50">
+                <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                </svg>
+              </button>
+            </div>
+            
+            <div class="p-6">
+              <h3 class="text-xl font-semibold text-gray-900 mb-2 line-clamp-1">{{ property.title }}</h3>
+              <p class="text-gray-600 mb-3 text-sm">
+                {{ property.address.street }}, {{ property.address.city }}, {{ property.address.state }}
+              </p>
+              
+              <div class="flex items-center justify-between mb-4">
+                <div class="text-2xl font-bold text-primary-600">
+                  {{ formatPrice(property.price) }}
+                </div>
+              </div>
+
+              <div class="flex items-center space-x-4 text-sm text-gray-600 mb-4">
+                <span class="flex items-center">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                  </svg>
+                  {{ property.bedrooms }} beds
+                </span>
+                <span class="flex items-center">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10v11M20 10v11"></path>
+                  </svg>
+                  {{ property.bathrooms }} baths
+                </span>
+                <span class="flex items-center">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4m-4 0l5.172 5.172a2.828 2.828 0 010 4l-3 3"></path>
+                  </svg>
+                  {{ property.squareFeet | number }} sq ft
+                </span>
+              </div>
+              
+              <a [routerLink]="['/properties', property.id]" 
+                 class="btn-primary-custom w-full text-center block">
+                View Details
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!loading && properties.length === 0" class="text-center py-12">
+          <div class="text-gray-400 text-6xl mb-4">🏠</div>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">No Properties Found</h3>
+          <p class="text-gray-600 mb-4">Try adjusting your filters to see more results</p>
+          <button (click)="clearFilters()" class="btn-primary-custom">
+            Clear Filters
+          </button>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="!loading && properties.length > 0 && totalPages > 1" class="mt-8">
+          <nav class="flex justify-center">
+            <ul class="flex items-center space-x-1">
+              <!-- Previous Button -->
+              <li>
+                <button 
+                  (click)="onPageChange(currentPage - 1)"
+                  [disabled]="currentPage === 1"
+                  class="px-3 py-2 rounded-md text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  Previous
+                </button>
+              </li>
+
+              <!-- Page Numbers -->
+              <li *ngFor="let page of getPaginationPages()">
+                <button 
+                  (click)="onPageChange(page)"
+                  [class]="page === currentPage ? 
+                    'px-3 py-2 rounded-md text-sm font-medium text-white bg-primary-600 border border-primary-600' : 
+                    'px-3 py-2 rounded-md text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50'">
+                  {{ page }}
+                </button>
+              </li>
+
+              <!-- Next Button -->
+              <li>
+                <button 
+                  (click)="onPageChange(currentPage + 1)"
+                  [disabled]="currentPage === totalPages"
+                  class="px-3 py-2 rounded-md text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                  Next
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

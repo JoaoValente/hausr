@@ -1,0 +1,22 @@
+#map {
+  height: 100%;
+  width: 100%;
+}
+
+.custom-div-icon {
+  border: none !important;
+  background: none !important;
+}
+
+.user-location-icon {
+  border: none !important;
+  background: none !important;
+}
+
+.property-popup {
+  font-family: 'Inter', sans-serif;
+}
+
+.z-1000 {
+  z-index: 1000;
+}

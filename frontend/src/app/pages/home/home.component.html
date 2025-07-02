@@ -1,0 +1,200 @@
+<div class="bg-gradient-to-br from-primary-50 to-blue-100 py-20">
+  <div class="container mx-auto px-4">
+    <div class="text-center max-w-4xl mx-auto">
+      <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+        Find Your Perfect 
+        <span class="text-primary-600">Home</span>
+      </h1>
+      <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+        Discover, buy, sell, or rent properties with our comprehensive platform. 
+        From traditional sales to exciting auctions, we've got you covered.
+      </p>
+      
+      <!-- Search Bar -->
+      <div class="bg-white p-6 rounded-2xl shadow-lg max-w-4xl mx-auto mb-12">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="md:col-span-2">
+            <input 
+              type="text" 
+              placeholder="Search by location, property type..." 
+              class="input-custom">
+          </div>
+          <div>
+            <select class="input-custom">
+              <option value="">Property Type</option>
+              <option value="house">House</option>
+              <option value="apartment">Apartment</option>
+              <option value="condo">Condo</option>
+              <option value="townhouse">Townhouse</option>
+            </select>
+          </div>
+          <div>
+            <button class="btn-primary-custom w-full">
+              🔍 Search
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+        <a routerLink="/properties" class="card-custom text-center hover:scale-105 transition-transform">
+          <div class="text-4xl mb-4">🏠</div>
+          <h3 class="text-xl font-semibold mb-2">Browse Properties</h3>
+          <p class="text-gray-600">Explore thousands of properties for sale and rent</p>
+        </a>
+        
+        <a routerLink="/auctions" class="card-custom text-center hover:scale-105 transition-transform">
+          <div class="text-4xl mb-4">🔨</div>
+          <h3 class="text-xl font-semibold mb-2">Property Auctions</h3>
+          <p class="text-gray-600">Bid on exclusive properties in live auctions</p>
+        </a>
+        
+        <a routerLink="/map" class="card-custom text-center hover:scale-105 transition-transform">
+          <div class="text-4xl mb-4">🗺️</div>
+          <h3 class="text-xl font-semibold mb-2">Map View</h3>
+          <p class="text-gray-600">Discover properties on an interactive map</p>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Featured Properties Section -->
+<section class="py-16 bg-white">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+        Featured Properties
+      </h2>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        Discover hand-picked properties that offer exceptional value and unique features
+      </p>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-12">
+      <div class="loading-spinner mx-auto"></div>
+      <p class="mt-4 text-gray-600">Loading featured properties...</p>
+    </div>
+
+    <div *ngIf="!loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div *ngFor="let property of featuredProperties" class="property-card">
+        <div class="relative">
+          <img 
+            [src]="property.images[0] || '/assets/images/placeholder-house.jpg'" 
+            [alt]="property.title"
+            class="w-full h-48 object-cover">
+          <div class="absolute top-4 left-4">
+            <span class="rent-badge" *ngIf="property.status === 'available'">
+              Available
+            </span>
+          </div>
+          <div class="absolute top-4 right-4">
+            <span class="bg-white px-2 py-1 rounded-full text-sm font-medium text-gray-700">
+              {{ property.propertyType | titlecase }}
+            </span>
+          </div>
+        </div>
+        
+        <div class="p-6">
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ property.title }}</h3>
+          <p class="text-gray-600 mb-3">
+            {{ property.address.street }}, {{ property.address.city }}, {{ property.address.state }}
+          </p>
+          
+          <div class="flex items-center justify-between mb-4">
+            <div class="text-2xl font-bold text-primary-600">
+              ${{ property.price | number:'1.0-0' }}
+            </div>
+            <div class="flex items-center space-x-4 text-sm text-gray-600">
+              <span>🛏️ {{ property.bedrooms }}</span>
+              <span>🚿 {{ property.bathrooms }}</span>
+              <span>📐 {{ property.squareFeet }} sq ft</span>
+            </div>
+          </div>
+          
+          <a [routerLink]="['/properties', property.id]" 
+             class="btn-primary-custom w-full">
+            View Details
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-12">
+      <a routerLink="/properties" class="btn-secondary-custom">
+        View All Properties
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-16 bg-gray-50">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div class="text-center">
+        <div class="text-4xl font-bold text-primary-600 mb-2">10k+</div>
+        <div class="text-gray-600">Properties Listed</div>
+      </div>
+      <div class="text-center">
+        <div class="text-4xl font-bold text-primary-600 mb-2">50k+</div>
+        <div class="text-gray-600">Happy Customers</div>
+      </div>
+      <div class="text-center">
+        <div class="text-4xl font-bold text-primary-600 mb-2">500+</div>
+        <div class="text-gray-600">Active Auctions</div>
+      </div>
+      <div class="text-center">
+        <div class="text-4xl font-bold text-primary-600 mb-2">98%</div>
+        <div class="text-gray-600">Satisfaction Rate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-16 bg-white">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+        How Hausr Works
+      </h2>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        Getting started with Hausr is simple. Follow these easy steps to find your dream property.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="text-center">
+        <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <span class="text-2xl">🔍</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-4">Search & Filter</h3>
+        <p class="text-gray-600">
+          Use our advanced search and filtering tools to find properties that match your exact requirements.
+        </p>
+      </div>
+      
+      <div class="text-center">
+        <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <span class="text-2xl">📋</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-4">Compare & Choose</h3>
+        <p class="text-gray-600">
+          Compare properties side by side, view detailed information, and choose the perfect one for you.
+        </p>
+      </div>
+      
+      <div class="text-center">
+        <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <span class="text-2xl">🤝</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-4">Connect & Transact</h3>
+        <p class="text-gray-600">
+          Connect with property owners, place bids in auctions, or complete your purchase securely.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

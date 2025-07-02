@@ -1,0 +1,157 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7
+    container_name: hausr-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: hausr
+    volumes:
+      - mongodb_data:/data/db
+      - ./scripts/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - hausr-network
+
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: hausr-rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: password123
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - hausr-network
+
+  # Gateway Service
+  gateway:
+    build:
+      context: ./backend
+      dockerfile: ./microservices/gateway/docker/Dockerfile
+    container_name: hausr-gateway
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - RABBITMQ_URL=amqp://admin:password123@rabbitmq:5672/
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/hausr?authSource=admin
+      - DB_NAME=hausr
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - hausr-network
+
+  # Property Service
+  property-service:
+    build:
+      context: ./backend
+      dockerfile: ./microservices/property/docker/Dockerfile
+    container_name: hausr-property-service
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+      - RABBITMQ_URL=amqp://admin:password123@rabbitmq:5672/
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/hausr?authSource=admin
+      - DB_NAME=hausr
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - hausr-network
+
+  # User Service
+  user-service:
+    build:
+      context: ./backend
+      dockerfile: ./microservices/user/docker/Dockerfile
+    container_name: hausr-user-service
+    restart: always
+    ports:
+      - "8082:8082"
+    environment:
+      - PORT=8082
+      - RABBITMQ_URL=amqp://admin:password123@rabbitmq:5672/
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/hausr?authSource=admin
+      - DB_NAME=hausr
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - hausr-network
+
+  # Auction Service
+  auction-service:
+    build:
+      context: ./backend
+      dockerfile: ./microservices/auction/docker/Dockerfile
+    container_name: hausr-auction-service
+    restart: always
+    ports:
+      - "8083:8083"
+    environment:
+      - PORT=8083
+      - RABBITMQ_URL=amqp://admin:password123@rabbitmq:5672/
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/hausr?authSource=admin
+      - DB_NAME=hausr
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - hausr-network
+
+  # Transaction Service
+  transaction-service:
+    build:
+      context: ./backend
+      dockerfile: ./microservices/transaction/docker/Dockerfile
+    container_name: hausr-transaction-service
+    restart: always
+    ports:
+      - "8084:8084"
+    environment:
+      - PORT=8084
+      - RABBITMQ_URL=amqp://admin:password123@rabbitmq:5672/
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/hausr?authSource=admin
+      - DB_NAME=hausr
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - hausr-network
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: hausr-frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - gateway
+    networks:
+      - hausr-network
+
+volumes:
+  mongodb_data:
+  rabbitmq_data:
+
+networks:
+  hausr-network:
+    driver: bridge
